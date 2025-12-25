@@ -7,7 +7,6 @@ resource "aws_secretsmanager_secret" "this" {
     Env  = var.env
   }
 }
-
 resource "aws_secretsmanager_secret_version" "this" {
   secret_id     = aws_secretsmanager_secret.this.id
   secret_string = var.secret_value

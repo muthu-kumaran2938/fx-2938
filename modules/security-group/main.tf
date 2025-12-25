@@ -17,7 +17,6 @@ resource "aws_security_group" "public" {
     protocol    = "-1"
     cidr_blocks = [var.vpc_cidr]
   }
-
   egress {
     from_port   = 0
     to_port     = 0
@@ -36,12 +35,12 @@ resource "aws_security_group" "private" {
 
   # Only allow internal access
   ingress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = [var.vpc_cidr]
+    description     = "Allow only public SG"
+    from_port       = 0
+    to_port         = 0
+    protocol        = "-1"
+    security_groups = [aws_security_group.public.id]
   }
-
   egress {
     from_port   = 0
     to_port     = 0

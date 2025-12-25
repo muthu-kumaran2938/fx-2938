@@ -11,3 +11,16 @@ variable "description" {
 variable "secret_value" {
   description = "Actual value stored in the secret"
 }
+
+
+# DB passwords
+
+# API keys
+
+# App credentials
+
+# OAuth tokens
+
+# KMS-encrypted config
+
+# TLS certificate data (optional)

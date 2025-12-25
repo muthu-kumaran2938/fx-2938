@@ -27,8 +27,23 @@ module "sg" {
 module "ec2_key_secret" {
   source       = "../../modules/secrets"
   env          = "dev"
-  secret_name  = "red-ec2"
-  secret_value = "red-ec2"
+  secret_name  = "ssh-key-ec2"
+  secret_value = file("/home/red-ec2")
+}
+########################################
+#IAM PROFILE
+########################################
+module "iam" {
+  source = "../../modules/iam"
+  env    = "dev"
+  prefix = "fdx"
+
+  tags = {
+    Project = "fedex"
+    Env     = "dev"
+  }
+
+  secrets_arns = [module.ec2_key_secret.secret_arn]
 }
 
 ##########################################################
@@ -42,19 +57,18 @@ module "ec2_public_1" {
   subnet_id           = module.vpc.public_subnets[0]
   sg_id               = module.sg.public_sg_id
   iam_instance_profile = module.iam.ec2_instance_profile
-  key_secret_name      = module.ec2_key_secret.secret_id
+  instance_type = "t3.medium"
 }
 
-module "ec2_public_2" {
-  source = "../../modules/ec2"
-  env    = "dev"
-  name   = "pub-2"
+# module "ec2_public_2" {
+#   source = "../../modules/ec2"
+#   env    = "dev"
+#   name   = "pub-2"
 
-  subnet_id           = module.vpc.public_subnets[1]
-  sg_id               = module.sg.public_sg_id
-  iam_instance_profile = module.iam.ec2_instance_profile
-  key_secret_name      = module.ec2_key_secret.secret_id
-}
+#   subnet_id           = module.vpc.public_subnets[1]
+#   sg_id               = module.sg.public_sg_id
+#   iam_instance_profile = module.iam.ec2_instance_profile
+# }
 
 module "ec2_private_1" {
   source = "../../modules/ec2"
@@ -64,35 +78,19 @@ module "ec2_private_1" {
   subnet_id           = module.vpc.private_subnets[0]
   sg_id               = module.sg.private_sg_id
   iam_instance_profile = module.iam.ec2_instance_profile
-  key_secret_name      = module.ec2_key_secret.secret_id
+
 }
 
-module "ec2_private_2" {
-  source = "../../modules/ec2"
-  env    = "dev"
-  name   = "pri-2"
+# module "ec2_private_2" {
+#   source = "../../modules/ec2"
+#   env    = "dev"
+#   name   = "pri-2"
 
-  subnet_id           = module.vpc.private_subnets[1]
-  sg_id               = module.sg.private_sg_id
-  iam_instance_profile = module.iam.ec2_instance_profile
-  key_secret_name      = module.ec2_key_secret.secret_id
-}
-
-##########################################################
-# IAM Module
-##########################################################
-module "iam" {
-  source = "../../modules/iam"
-  env    = "dev"
-  prefix = "fdx"
-
-  tags = {
-    Project = "fedex"
-    Env     = "dev"
-  }
-
-  secrets_arns = [module.ec2_key_secret.secret_arn]
-}
+#   subnet_id           = module.vpc.private_subnets[1]
+#   sg_id               = module.sg.private_sg_id
+#   iam_instance_profile = module.iam.ec2_instance_profile
+#   key_secret_name      = module.ec2_key_secret.secret_id
+# }
 
 ##########################################################
 # S3 Module
@@ -227,24 +225,7 @@ module "alb" {
 ##########################################################
 # VPC Endpoint
 ##########################################################
-resource "aws_security_group" "endpoint_sg" {
-  name   = "endpoint-sg-dev"
-  vpc_id = module.vpc.vpc_id
 
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  ingress {
-    from_port   = 443
-    to_port     = 443
-    protocol    = "tcp"
-    cidr_blocks = [module.vpc.vpc_cidr]
-  }
-}
 
 module "vpc_endpoints" {
   source = "../../modules/vpc-endpoint"
